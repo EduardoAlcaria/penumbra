@@ -30,7 +30,12 @@ fn start_engine(app: &tauri::App) -> Option<Child> {
         .cloned()
         .unwrap_or_else(|| candidates[0].clone());
 
-    let mut cmd = Command::new("java");
+    let java = std::env::var("JAVA_HOME")
+        .ok()
+        .map(|h| std::path::PathBuf::from(h).join("bin").join("java.exe"))
+        .filter(|p| p.exists())
+        .unwrap_or_else(|| "java".into());
+    let mut cmd = Command::new(&java);
     cmd.arg("-jar").arg(&jar);
     // Run the engine from the jar's dir so its H2 db (./data) lands there —
     // never in a dev-watched folder, where the lock file would trigger an
